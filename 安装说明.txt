@@ -1,0 +1,67 @@
+剪映草稿工具包  |  jianying-draft-kit  |  Windows + macOS 双平台版
+
+一、第一次用（macOS）
+
+1. 装有剪映专业版 Mac 版（官网版 VideoFusion-macOS.app，后台预览需要它；Mac App Store 版只能读写草稿，不能后台预览）。装 64 位 Python 3.10 以上，推荐 3.12（python.org 下载的即可）。
+2. 把压缩包完整解压，双击 install.command，看到"安装完成"后关闭窗口。安装只针对当前 macOS 用户，不需要管理员密码。也可以在解压目录运行
+       python3 -I -B -X utf8 install.py
+3. 建议装两个可选依赖：python3 -m pip install Pillow cryptography
+   Pillow 用于图片导入和预览；cryptography 让草稿加解密快数百倍（不装也能用，内置纯 Python 实现）。
+4. 重新打开本地 AI 客户端或新建对话。把下面例子里的路径换成你的工程目录（默认在 ~/Movies/JianyingPro/User Data/Projects/com.lveditor.draft）。
+
+   请用 jianying-draft-kit 只读分析"/Users/我/Movies/JianyingPro/User Data/Projects/com.lveditor.draft/我的草稿"。概括各轨道的作用，找出片头、字幕和包装的剪辑规律。挑两处有文字的画面做后台预览，检查有没有重叠。不要改动或导出。
+
+一、第一次用（Windows）
+
+1. 在装有剪映专业版的 Windows 电脑上准备 64 位 Python，推荐 3.12。把压缩包完整解压。
+2. 双击 install.cmd，看到"安装完成"后关闭窗口。安装只针对当前 Windows 用户，无需逐个项目配置。
+3. 重新打开本地 AI 客户端或新建对话。把以下例子里的路径换成你的工程目录。
+
+   请用 jianying-draft-kit 只读分析"D:\剪映草稿\样片"。概括各轨道的作用，找出片头、字幕和包装的剪辑规律。挑两处有文字的画面做后台预览，检查有没有重叠。不要改动或导出。
+
+如果只想分析结构，删去预览那一句即可。Claude Code 也可输入 /jianying-draft-kit 后写具体任务。
+
+二、有哪些工具能用
+
+• 主目录在 ~/.agents/skills/jianying-draft-kit（Windows 是 %USERPROFILE%\.agents\skills\jianying-draft-kit）。支持这一用户级目录的 Codex、Gemini CLI 和 OpenCode 等可从这里发现技能。发现和权限由客户端控制。
+• Claude Code 默认个人目录在 ~/.claude/skills。安装器会在这里为同一份内容建立链接（macOS 用符号链接，Windows 用目录联接）。文件系统不支持链接时放独立副本，并在安装窗口注明。自定义客户端目录需要手动安装。
+• 其他支持本地 Agent Skills 的工具，可把完整的 jianying-draft-kit 文件夹放进对应的用户级 skills 目录。目录下应直接看到 SKILL.md 和 jianying.py（jy.py 是同一入口的兼容别名）。
+• 只能运行本地命令的工具，也可以先读 SKILL.md，再用绝对路径执行 jianying.py。不必安装 Codex、单独启动 MCP 服务或配置 API 密钥。
+• 客户端需要能访问本机文件、执行 Python 和所需子进程。让 AI 看图还需支持读取本地 PNG。纯网页聊天、无本机访问权限的云端会话无法直接操作这台电脑。客户端本身的数据处理与模型费用取决于你使用的服务。
+
+三、安装行为与手动用法
+
+安装器只读取随包的 Skill 文件（其中 runtime 文件夹约 40 MB，是 Windows 草稿加解密用的运行库），不联网下载，不改 PATH，不改客户端配置，不覆盖同名目录。重复运行会核对已有文件。若同名内容不一致，先将要保留的旧版本备份到 skills 目录之外，再重新安装。原先放在 .codex\skills 下的个人版本会保留。看到同名选项时按路径选择 .agents 版。若有多个客户端，请避免同时写入同一草稿。
+
+仅装共享目录可在解压目录运行
+    Windows:  python -I -B -X utf8 install.py --shared-only
+    macOS:    python3 -I -B -X utf8 install.py --shared-only
+检查安装文件可运行
+    Windows:  python -I -B -X utf8 install.py --check
+    macOS:    python3 -I -B -X utf8 install.py --check
+只装共享目录时，检查命令也加上 --shared-only。
+
+即使不安装，进入解压后的 jianying-draft-kit 文件夹也能运行
+    python -X utf8 jianying.py api --json          （macOS 把 python 换成 python3，下同）
+
+安装后，在任意文件夹打开终端即可运行
+    Windows:  python -X utf8 "$env:USERPROFILE\.agents\skills\jianying-draft-kit\jianying.py" api --json
+    macOS:    python3 -X utf8 "$HOME/.agents/skills/jianying-draft-kit/jianying.py" api --json
+    macOS:    python3 -X utf8 "$HOME/.agents/skills/jianying-draft-kit/jianying.py" view "$HOME/Movies/JianyingPro/User Data/Projects/com.lveditor.draft/草稿名"
+
+以上命令是可选的。Windows 只有 py 启动器时，把命令开头的 python 换成 py -3。卸载：Windows 先移除 .claude\skills 下此技能的目录联接本身或其独立副本，再移除 .agents\skills 下的此技能文件夹，不要清空联接中的文件；macOS 删除 ~/.claude/skills/jianying-draft-kit 这个链接和 ~/.agents/skills/jianying-draft-kit 文件夹即可。
+
+四、剪映环境
+
+• Windows 推荐 剪映专业版 12.0.8.15040 和 64 位 Python 3.12；macOS 已在 剪映专业版 12.0.0（官网版 VideoFusion-macOS.app，Apple 芯片）+ Python 3.14 上验证，草稿协议 110.0.0（明文）和 197.0.0（加密）都能读写。其他剪映版本请先在副本上试用。
+• 图片导入和预览需要 Pillow，可用 python -m pip install Pillow 安装（没有 Pillow 时预览 PNG 仍能写出）。探测音视频及抽取原素材帧用 ffprobe 和 ffmpeg，PATH 里没有时自动改用剪映自带的。
+• 后台合成依赖本机剪映组件。Windows 用安装版本目录里的 bun.exe 和 videoeditor_addon.node；macOS 只有官网版 .app/Contents/Frameworks 里带 bun 和 videoeditor_addon.node，Mac App Store 版没有，preview 会报"没有后台渲染组件"。字体、花字、特效、音乐与素材由你在本机准备。非标准安装可设置 JIANYING_INSTALL 指向剪映版本目录（macOS 指向 .app/Contents），JIANYING_USER_DATA 指向 User Data 目录。
+• 草稿加解密：Windows 走随包 runtime\6.8.0.12267 的 videoeditor.dll（11.7 起自带的 DLL 会校验宿主进程、对 Python 直接返回空，所以带的是 6.8）；macOS 用内置的纯 Python 实现（AES-256-GCM，密钥和 IV 按固定偏移嵌在 Base64 文本里，格式逆向自 libvideoeditor.dylib 并与 Windows 核对一致），不需要任何二进制，Windows 没有 DLL 时也会自动回退到它。runtime 里的 5 个文件只在 Windows 使用，是二进制文件，不要打开或修改。videoeditor.dll 取自剪映 6.8.0.12267，版权归剪映；另外 4 个是微软 VC++ 运行库。本包供已安装剪映的用户自用，请勿公开传播。
+• 只处理有权使用的本地草稿。写入前在剪映中保存并返回首页，保持目标工程关闭。默认备份目录为 ~/.jianying-draft-kit/backups（Windows 是 %USERPROFILE%\.jianying-draft-kit\backups）。后台预览使用保存状态或临时试排，PNG 可能含原片内容。少量抽帧适合检查排版，无法证明动态打码全程有效。相邻帧可能重复，动态效果请复查。
+
+目录规则可查阅以下官方说明
+    Agent Skills  https://agentskills.io/specification
+    Claude Code   https://code.claude.com/docs/en/skills
+    Gemini CLI    https://geminicli.com/docs/cli/skills/
+    OpenCode      https://opencode.ai/docs/skills/
+    Codex         https://developers.openai.com/codex/skills/
